@@ -1,0 +1,6 @@
+.build/
+repro
+*.o
+out_*.txt
+out*.txt
+*.dSYM/

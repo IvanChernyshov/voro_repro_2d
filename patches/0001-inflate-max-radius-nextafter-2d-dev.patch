@@ -1,0 +1,35 @@
+diff -ruN a/src/container_2d.cc b/src/container_2d.cc
+--- a/src/container_2d.cc	2026-02-16 13:56:34.921456306 +0000
++++ b/src/container_2d.cc	2026-02-16 13:56:59.985873797 +0000
+@@ -285,7 +285,9 @@
+         id[ij][co[ij]]=n;
+         double *pp=p[ij]+3*co[ij]++;
+         *(pp++)=x;*(pp++)=y;*pp=r;
+-        if(max_radius<r) max_radius=r;
++        // Store a slightly inflated maximum radius to avoid borderline
++        // floating-point pruning decisions in radical (power diagram) mode.
++        if(r>=max_radius) max_radius=nextafter(r,HUGE_VAL);
+     }
+ }
+ 
+@@ -351,7 +353,8 @@
+ 
+     // Compute the global maximum radius using the per-thread values
+     for(int i=0;i<nt;i++) {
+-        if(max_radius<max_r[i]) max_radius=max_r[i];
++        // Merge per-thread maxima and keep max_radius slightly inflated.
++        if(max_r[i]>=max_radius) max_radius=nextafter(max_r[i],HUGE_VAL);
+         max_r[i]=0.;
+     }
+ 
+@@ -402,7 +405,9 @@
+         vo.add(ij,co[ij]);
+         double *pp=p[ij]+3*co[ij]++;
+         *(pp++)=x;*(pp++)=y;*pp=r;
+-        if(max_radius<r) max_radius=r;
++        // Store a slightly inflated maximum radius to avoid borderline
++        // floating-point pruning decisions in radical (power diagram) mode.
++        if(r>=max_radius) max_radius=nextafter(r,HUGE_VAL);
+     }
+ }
+ 

@@ -1,0 +1,66 @@
+name: Reproduce Voro++ 2D power-diagram issue (dev)
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-run:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Environment info
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Runner OS: $RUNNER_OS"
+          uname -a
+          echo
+          (c++ --version || true)
+          (clang++ --version || true)
+          (g++ --version || true)
+
+      - name: Build + run (original)
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash ./run.sh "out_${RUNNER_OS}_original.txt"
+          python3 ./scripts/check_output.py "out_${RUNNER_OS}_original.txt" --soft || true
+
+      - name: Build + run (patched)
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash ./run_patched.sh "out_${RUNNER_OS}_patched.txt"
+          python3 ./scripts/check_output.py "out_${RUNNER_OS}_patched.txt" --expect pass
+
+      - name: Build + run (Linux aggressive flags, original)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash ./run_aggressive.sh "out_${RUNNER_OS}_aggressive_original.txt"
+          python3 ./scripts/check_output.py "out_${RUNNER_OS}_aggressive_original.txt" --soft || true
+
+      - name: Build + run (Linux aggressive flags, patched)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash ./run_aggressive_patched.sh "out_${RUNNER_OS}_aggressive_patched.txt"
+          python3 ./scripts/check_output.py "out_${RUNNER_OS}_aggressive_patched.txt" --expect pass
+
+      - name: Upload output
+        uses: actions/upload-artifact@v4
+        with:
+          name: output-${{ matrix.os }}
+          path: out_*.txt
+          if-no-files-found: error

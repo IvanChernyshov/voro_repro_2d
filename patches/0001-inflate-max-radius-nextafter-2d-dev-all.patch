@@ -1,0 +1,75 @@
+From c444b2a92572a166581166992a17d38e744b162a Mon Sep 17 00:00:00 2001
+From: bot <bot@example.com>
+Date: Mon, 16 Feb 2026 14:31:42 +0000
+Subject: [PATCH] Inflate max_radius by 1 ULP in 2D radical containers
+
+---
+ 2d/src/container_2d.cc |  8 ++++++--
+ src/container_2d.cc    | 11 ++++++++---
+ 2 files changed, 14 insertions(+), 5 deletions(-)
+
+diff --git a/2d/src/container_2d.cc b/2d/src/container_2d.cc
+index 92f2cc9..87716df 100644
+--- a/2d/src/container_2d.cc
++++ b/2d/src/container_2d.cc
+@@ -96,7 +96,9 @@ void container_poly_2d::put(int n,double x,double y,double r) {
+         id[ij][co[ij]]=n;
+         double *pp=p[ij]+3*co[ij]++;
+         *(pp++)=x;*(pp++)=y;*pp=r;
+-        if(max_radius<r) max_radius=r;
++        // Store a slightly inflated maximum radius to avoid borderline
++        // floating-point pruning decisions in radical (power diagram) mode.
++        if(r>=max_radius) max_radius=nextafter(r,HUGE_VAL);
+     }
+ }
+ 
+@@ -129,7 +131,9 @@ void container_poly_2d::put(particle_order &vo,int n,double x,double y,double r)
+         vo.add(ij,co[ij]);
+         double *pp=p[ij]+3*co[ij]++;
+         *(pp++)=x;*(pp++)=y;*pp=r;
+-        if(max_radius<r) max_radius=r;
++        // Store a slightly inflated maximum radius to avoid borderline
++        // floating-point pruning decisions in radical (power diagram) mode.
++        if(r>=max_radius) max_radius=nextafter(r,HUGE_VAL);
+     }
+ }
+ 
+diff --git a/src/container_2d.cc b/src/container_2d.cc
+index cba3ffa..6556b21 100644
+--- a/src/container_2d.cc
++++ b/src/container_2d.cc
+@@ -285,7 +285,9 @@ void container_poly_2d::put(int n,double x,double y,double r) {
+         id[ij][co[ij]]=n;
+         double *pp=p[ij]+3*co[ij]++;
+         *(pp++)=x;*(pp++)=y;*pp=r;
+-        if(max_radius<r) max_radius=r;
++        // Store a slightly inflated maximum radius to avoid borderline
++        // floating-point pruning decisions in radical (power diagram) mode.
++        if(r>=max_radius) max_radius=nextafter(r,HUGE_VAL);
+     }
+ }
+ 
+@@ -351,7 +353,8 @@ void container_poly_2d::put_reconcile_overflow() {
+ 
+     // Compute the global maximum radius using the per-thread values
+     for(int i=0;i<nt;i++) {
+-        if(max_radius<max_r[i]) max_radius=max_r[i];
++        // Merge per-thread maxima and keep max_radius slightly inflated.
++        if(max_r[i]>=max_radius) max_radius=nextafter(max_r[i],HUGE_VAL);
+         max_r[i]=0.;
+     }
+ 
+@@ -402,7 +405,9 @@ void container_poly_2d::put(particle_order &vo,int n,double x,double y,double r)
+         vo.add(ij,co[ij]);
+         double *pp=p[ij]+3*co[ij]++;
+         *(pp++)=x;*(pp++)=y;*pp=r;
+-        if(max_radius<r) max_radius=r;
++        // Store a slightly inflated maximum radius to avoid borderline
++        // floating-point pruning decisions in radical (power diagram) mode.
++        if(r>=max_radius) max_radius=nextafter(r,HUGE_VAL);
+     }
+ }
+ 
+-- 
+2.39.5
+
