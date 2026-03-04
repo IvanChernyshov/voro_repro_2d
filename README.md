@@ -1,5 +1,8 @@
 # voro_repro_2d
 
+> [!NOTE]
+> Fixed upstream in Voro++ master ([b0dac57](https://github.com/chr1shr/voro/commit/b0dac575a47af0f90b5b100e6dc199a493c7cb83)) & dev ([6e6b18d](https://github.com/chr1shr/voro/commit/6e6b18dd4adb6310d32cee6d7163667827168e86)).
+
 **2D** analogue of the **3D** repro/fix repo: https://github.com/IvanChernyshov/voro_repro
 
 This repo tests whether the **same cross-platform "radical/power pruning" instability** can be triggered in **Voro++ `dev`** for **2D** (`container_poly_2d`) in a fully periodic box.
